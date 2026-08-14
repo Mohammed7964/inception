@@ -1,0 +1,80 @@
+version: '3'
+
+services:
+  # ==========================================
+  # 1. Database Service (MariaDB)
+  # ==========================================
+  mariadb:
+    build: 
+      context: ./requirements/mariadb
+      dockerfile: Dockerfile
+    image: mariadb
+    container_name: mariadb
+    restart: always
+    env_file:
+      - .env
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - inception
+
+  # ==========================================
+  # 2. WordPress Service (PHP-FPM)
+  # ==========================================
+  wordpress:
+    build: 
+      context: ./requirements/wordpress
+      dockerfile: Dockerfile
+    image: wordpress
+    container_name: wordpress
+    restart: always
+    env_file:
+      - .env
+    depends_on:
+      - mariadb
+    volumes:
+      - wp_data:/var/www/wordpress
+    networks:
+      - inception
+
+  # ==========================================
+  # 3. Web Server Service (Nginx)
+  # ==========================================
+  nginx:
+    build: 
+      context: ./requirements/nginx
+      dockerfile: Dockerfile
+    image: nginx
+    container_name: nginx
+    restart: always
+    env_file:
+      - .env
+    depends_on:
+      - wordpress
+    ports:
+      - "443:443"
+    volumes:
+      - wp_data:/var/www/wordpress
+    networks:
+      - inception
+
+# ==========================================
+# Volumes & Networks Definition
+# ==========================================
+volumes:
+  wp_data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /home/${USER}/data/wordpress
+  db_data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /home/${USER}/data/mariadb
+
+networks:
+  inception:
+    driver: bridge
