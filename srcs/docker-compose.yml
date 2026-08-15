@@ -1,5 +1,3 @@
-version: '3'
-
 services:
   # ==========================================
   # 1. Database Service (MariaDB)
@@ -8,7 +6,7 @@ services:
     build: 
       context: ./requirements/mariadb
       dockerfile: Dockerfile
-    image: mariadb
+    image: mariadb:inception
     container_name: mariadb
     restart: always
     env_file:
@@ -25,7 +23,7 @@ services:
     build: 
       context: ./requirements/wordpress
       dockerfile: Dockerfile
-    image: wordpress
+    image: wordpress:inception
     container_name: wordpress
     restart: always
     env_file:
@@ -44,7 +42,7 @@ services:
     build: 
       context: ./requirements/nginx
       dockerfile: Dockerfile
-    image: nginx
+    image: nginx:inception
     container_name: nginx
     restart: always
     env_file:
